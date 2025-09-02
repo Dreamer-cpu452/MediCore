@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Search } from "lucide-react";
 import { SiteHeader } from "@/components/layout/header";
 import {
@@ -11,7 +10,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { medicines } from "@/lib/mock-data";
 
 export default function MedicinesPage() {
   return (
@@ -28,34 +26,10 @@ export default function MedicinesPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 md:gap-6 lg:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {medicines.map((medicine) => (
-            <Card key={medicine.id} className="flex flex-col">
-              {medicine.imageUrl && (
-                <div className="relative w-full h-48">
-                  <Image
-                    src={medicine.imageUrl}
-                    alt={medicine.name}
-                    fill
-                    className="object-contain rounded-t-lg p-2"
-                    data-ai-hint="medicine pill"
-                  />
-                </div>
-              )}
-              <CardHeader>
-                <CardTitle>{medicine.name}</CardTitle>
-                <CardDescription>{medicine.company}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="font-bold text-lg text-primary">{medicine.price}</p>
-              </CardContent>
-              <CardFooter>
-                <Button variant="outline" className="w-full">
-                  View Details
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+        <div className="border rounded-lg p-4">
+          <p className="text-muted-foreground text-center">
+            Search results from RxNorm and OpenFDA will be displayed here.
+          </p>
         </div>
       </main>
     </div>

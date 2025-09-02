@@ -1,17 +1,6 @@
-import Image from "next/image";
 import { Search } from "lucide-react";
 import { SiteHeader } from "@/components/layout/header";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { diseases } from "@/lib/mock-data";
 
 export default function DiseasesPage() {
   return (
@@ -28,36 +17,10 @@ export default function DiseasesPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 md:gap-6 lg:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {diseases.map((disease) => (
-            <Card key={disease.id} className="flex flex-col">
-              {disease.imageUrl && (
-                <div className="relative w-full h-48">
-                  <Image
-                    src={disease.imageUrl}
-                    alt={disease.name}
-                    fill
-                    className="object-contain rounded-t-lg p-2"
-                    data-ai-hint="medical illustration"
-                  />
-                </div>
-              )}
-              <CardHeader>
-                <CardTitle>{disease.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="text-sm text-muted-foreground">
-                  <span className="font-semibold text-foreground">Symptoms: </span>
-                  {disease.symptoms}
-                </p>
-              </CardContent>
-              <CardFooter>
-                <Button variant="outline" className="w-full">
-                  Learn More
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+        <div className="border rounded-lg p-4">
+          <p className="text-muted-foreground text-center">
+            Disease information from WHO/NIH/ICMR/CDC datasets and live data from Disease.sh will appear here.
+          </p>
         </div>
       </main>
     </div>

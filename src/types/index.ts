@@ -3,14 +3,12 @@ export type Medicine = {
   name: string;
   company: string;
   price: string;
-  imageUrl: string | null;
 };
 
 export type Disease = {
   id: string;
-  name: string;
+  name:string;
   symptoms: string;
-  imageUrl: string | null;
 };
 
 export type NewsArticle = {
@@ -19,6 +17,5 @@ export type NewsArticle = {
   source: string;
   published_at: string;
   snippet: string;
-  imageUrl: string | null;
   articleUrl: string;
 };
