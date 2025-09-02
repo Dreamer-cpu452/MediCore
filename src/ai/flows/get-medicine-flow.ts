@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -82,32 +83,45 @@ async function getProperties(rxcui: string) {
     }
 }
 
-async function getInteractions(rxcui: string): Promise<string[]> {
+async function getMedlinePlusInfo(name: string): Promise<{ warnings: string[], interactions: string[] }> {
     try {
-        const response = await axios.get(`https://rxnav.nlm.nih.gov/REST/interaction/interaction.json?rxcui=${rxcui}`);
-        const interactionPairs = response.data.interactionTypeGroup?.[0]?.interactionType?.[0]?.interactionPair || [];
-        return interactionPairs.map((p: any) => p.description);
-    } catch (error) {
-        console.error(`Error fetching interactions for ${rxcui}:`, error);
-        return ['Could not fetch interaction data.'];
-    }
-}
-
-
-async function getFdaInfo(name: string) {
-    try {
-        const response = await axios.get(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${name}"&limit=1`);
-        const result = response.data.results?.[0];
-        if (!result) return { warnings: ['Not available']};
+        const response = await axios.get(`https://connect.medlineplus.gov/service?mainSearchCriteria.v.c=${name}&knowledgeResponseType=application/json`);
+        const entry = response.data?.feed?.entry?.[0];
         
-        return {
-            warnings: result.warnings || ['No specific warnings found.'],
+        if (!entry) {
+            return {
+                warnings: ["No specific warnings found. Always consult a healthcare provider."],
+                interactions: ["No specific interactions found. Inform your doctor about all medications you are taking."]
+            };
+        }
+
+        const content = entry.summary._value;
+        const warningsSection = content.match(/<h3>What special precautions should I follow\?<\/h3>(.*?)<h3>/s);
+        const interactionsSection = content.match(/<h3>What other information should I know\?<\/h3>(.*?)<div class="page-last-updated">/s);
+        
+        const parseList = (html: string | undefined | null) => {
+            if (!html) return [];
+            return html.replace(/<\/?(ul|li|p|br)>/g, '\n').split('\n').map(s => s.trim()).filter(Boolean);
         };
+        
+        const warnings = warningsSection ? parseList(warningsSection[1]) : ["Consult a healthcare provider for precautions."];
+        // Interactions are often mixed with other info, so we take a broader slice.
+        const interactions = interactionsSection ? parseList(interactionsSection[1]).filter(line => line.toLowerCase().includes('tell your doctor')) : ["Inform your doctor about all medications."];
+
+        return {
+            warnings: warnings.length > 0 ? warnings : ["No specific warnings listed. Consult a healthcare provider."],
+            interactions: interactions.length > 0 ? interactions : ["No specific interactions listed. Always consult your doctor."],
+        };
+
     } catch (error) {
-        console.error(`Error fetching FDA info for ${name}:`, error);
-        return { warnings: ['Could not fetch warnings.'] };
+        console.error(`Error fetching MedlinePlus info for ${name}:`, error);
+        return {
+            warnings: ['Could not retrieve warnings. Consult a healthcare provider.'],
+            interactions: ['Could not retrieve interaction data. Inform your doctor about all medications.'],
+        };
     }
 }
+
 
 const getMedicineInfoFlow = ai.defineFlow(
   {
@@ -121,10 +135,9 @@ const getMedicineInfoFlow = ai.defineFlow(
       throw new Error(`Could not find information for medicine: ${name}`);
     }
 
-    const [properties, fdaInfo, interactions] = await Promise.all([
+    const [properties, medlineInfo] = await Promise.all([
         getProperties(rxcui),
-        getFdaInfo(name),
-        getInteractions(rxcui),
+        getMedlinePlusInfo(name),
     ]);
 
     const guidelines = medicineGuidelines[name.toLowerCase()] || {};
@@ -134,9 +147,9 @@ const getMedicineInfoFlow = ai.defineFlow(
         name: properties.name,
         composition: properties.composition,
         popular_brands_india: brands,
-        warnings: fdaInfo.warnings,
-        interactions: interactions.length > 0 ? interactions : ['No major interactions listed.'],
-        expiry: guidelines.expiry || "Check package for details.",
+        warnings: medlineInfo.warnings,
+        interactions: medlineInfo.interactions,
+        expiry: guidelines.expiry || "Check package for details. Typically 2 years from manufacture.",
         usage_timings: guidelines.usage_timings || ["As directed by your physician."],
         additional_info: guidelines.additional_info || ["Consult a healthcare professional for more information."]
     };
