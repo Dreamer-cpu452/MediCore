@@ -65,7 +65,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+        <nav className="hidden items-center gap-6 text-base font-medium md:flex">
           {menuItems.map(({ href, label }) => (
              <NavLink key={label} href={href} label={label} currentPath={pathname} />
           ))}
