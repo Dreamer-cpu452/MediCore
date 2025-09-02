@@ -31,15 +31,17 @@ export default function DiseasesPage() {
         <div className="grid gap-4 md:gap-6 lg:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {diseases.map((disease) => (
             <Card key={disease.id} className="flex flex-col">
-              <div className="relative w-full h-48">
-                <Image
-                  src={disease.imageUrl}
-                  alt={disease.name}
-                  fill
-                  className="object-cover rounded-t-lg"
-                  data-ai-hint="medical illustration"
-                />
-              </div>
+              {disease.imageUrl && (
+                <div className="relative w-full h-48">
+                  <Image
+                    src={disease.imageUrl}
+                    alt={disease.name}
+                    fill
+                    className="object-cover rounded-t-lg"
+                    data-ai-hint="medical illustration"
+                  />
+                </div>
+              )}
               <CardHeader>
                 <CardTitle>{disease.name}</CardTitle>
               </CardHeader>
