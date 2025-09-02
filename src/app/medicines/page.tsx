@@ -33,7 +33,7 @@ export default function MedicinesPage() {
             <Card key={medicine.id} className="flex flex-col">
               <div className="relative w-full h-48">
                 <Image
-                  src={`${medicine.imageUrl}?random=${medicine.id}`}
+                  src={medicine.imageUrl}
                   alt={medicine.name}
                   fill
                   className="object-cover rounded-t-lg"
