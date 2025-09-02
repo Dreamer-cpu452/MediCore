@@ -9,6 +9,7 @@ import {
   Pill,
   ShieldCheck,
   Biohazard,
+  LogIn
 } from "lucide-react";
 import {
   SidebarHeader,
@@ -55,6 +56,17 @@ export function SiteSidebar() {
             </Link>
           </SidebarMenuItem>
         ))}
+         <SidebarMenuItem>
+            <Link href="/login" passHref>
+              <SidebarMenuButton
+                className="font-medium"
+                isActive={pathname === "/login"}
+              >
+                <LogIn className="h-5 w-5" />
+                <span>Login / Signup</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
       </SidebarMenu>
       <SidebarFooter className="p-4">
         <div className="rounded-lg bg-card p-4 text-center">
