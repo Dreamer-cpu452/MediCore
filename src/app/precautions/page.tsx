@@ -1,13 +1,103 @@
 import { SiteHeader } from "@/components/layout/header";
-import { PrecautionsForm } from "./precautions-form";
+import {
+  getGeneralHealthTopics,
+  getIndiaSpecificPrecautions,
+} from "./actions";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Shield, Droplets, UtensilsCrossed } from "lucide-react";
 
-export default function PrecautionsPage() {
+export default async function PrecautionsPage() {
+  const { topics, error: apiError } = await getGeneralHealthTopics();
+  const { precautions, error: staticError } = getIndiaSpecificPrecautions();
+
   return (
     <div className="flex flex-col w-full">
-      <SiteHeader title="Personalized Precautions" />
+      <SiteHeader title="Health Precautions" />
       <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-        <div className="max-w-4xl mx-auto">
-          <PrecautionsForm />
+        <div className="max-w-4xl mx-auto space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>General Health Advice</CardTitle>
+              <CardDescription>
+                General health and wellness topics. Source: MyHealthfinder (USA)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {apiError && (
+                <Alert variant="destructive">
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{apiError}</AlertDescription>
+                </Alert>
+              )}
+              {topics && topics.length > 0 && (
+                <ul className="space-y-2 list-disc list-inside text-muted-foreground">
+                  {topics.map((topic) => (
+                    <li key={topic.Id}>
+                      <a
+                        href={topic.URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-primary"
+                      >
+                        {topic.Title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>India-Specific Precautions</CardTitle>
+              <CardDescription>
+                Key safety measures for travelers and residents in India.
+                Source: CDC Travel Advisory &amp; general guidelines.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {staticError && (
+                <Alert variant="destructive">
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{staticError}</AlertDescription>
+                </Alert>
+              )}
+              {precautions && (
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold flex items-center gap-2">
+                      <Droplets className="h-5 w-5 text-primary" />
+                      Water and Food Safety
+                    </h3>
+                    <ul className="list-disc list-inside text-muted-foreground mt-2">
+                      {precautions.water_and_food.map((tip, i) => (
+                        <li key={i}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold flex items-center gap-2">
+                      <Shield className="h-5 w-5 text-primary" />
+                      General Safety
+                    </h3>
+                     <ul className="list-disc list-inside text-muted-foreground mt-2">
+                      {precautions.general_safety.map((tip, i) => (
+                        <li key={i}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>
