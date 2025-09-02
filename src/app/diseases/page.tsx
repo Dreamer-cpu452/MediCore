@@ -33,7 +33,7 @@ export default function DiseasesPage() {
             <Card key={disease.id} className="flex flex-col">
               <div className="relative w-full h-48">
                 <Image
-                  src={`${disease.imageUrl}?random=${disease.id}`}
+                  src={disease.imageUrl}
                   alt={disease.name}
                   fill
                   className="object-cover rounded-t-lg"
