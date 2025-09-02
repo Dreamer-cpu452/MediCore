@@ -40,13 +40,13 @@ export async function getGeneralHealthTopics(): Promise<{
 }
 
 // Simulates fetching India-specific precautions from Firestore
-export function getIndiaSpecificPrecautions(): {
+export async function getIndiaSpecificPrecautions(): Promise<{
   precautions: {
     water_and_food: string[];
     general_safety: string[];
   } | null;
   error: string | null;
-} {
+}> {
   try {
     // This data would typically be fetched from a Firestore collection
     const data = {
