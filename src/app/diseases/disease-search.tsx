@@ -1,37 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { LoaderCircle, Search, Biohazard } from "lucide-react";
+import { Biohazard } from "lucide-react";
 import { searchDisease } from "./actions";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 const initialState = {
   data: null,
   error: null,
 };
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? (
-        <>
-          <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-          Searching...
-        </>
-      ) : (
-        <>
-          <Search className="mr-2" />
-          Search
-        </>
-      )}
-    </Button>
-  );
-}
 
 export function DiseaseSearch() {
   const [state, formAction] = useActionState(searchDisease, initialState);
