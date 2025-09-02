@@ -4,52 +4,47 @@ import { NewsArticle } from "@/types";
 import axios from "axios";
 import { formatDistanceToNow } from 'date-fns';
 
-type NewsApiResponse = {
-  status: string;
-  totalResults: number;
-  articles: {
-    source: {
-      id: string | null;
-      name: string;
-    };
-    author: string | null;
-    title: string;
-    description: string | null;
+type GNewsArticle = {
+  title: string;
+  description: string;
+  url: string;
+  image: string | null;
+  publishedAt: string;
+  source: {
+    name: string;
     url: string;
-    urlToImage: string | null;
-    publishedAt: string;
-    content: string | null;
-  }[];
+  };
 };
 
-export async function getNews(): Promise<NewsArticle[]> {
-  try {
-    const response = await axios.get<NewsApiResponse>(
-      "https://newsapi.org/v2/top-headlines",
-      {
-        params: {
-          country: "in",
-          category: "health",
-          apiKey: "7dbc899c87d646efbefa39f59c12e369",
-        },
-      }
-    );
+type GNewsApiResponse = {
+  totalArticles: number;
+  articles: GNewsArticle[];
+};
 
-    if (response.data.status !== "ok") {
-      console.error("NewsAPI request failed:", response.data);
-      return [];
+export async function getNews(): Promise<{ news: NewsArticle[], warning?: string, error?: string }> {
+  try {
+    const apiKey = "49e897ec08420c6859c3f378417caadd";
+    const url = `https://gnews.io/api/v4/top-headlines?country=in&category=health&max=10&apikey=${apiKey}`;
+    
+    const response = await axios.get<GNewsApiResponse>(url);
+
+    if (!response.data.articles || response.data.articles.length === 0) {
+      return { news: [], warning: "No health news found for India." };
     }
     
-    return response.data.articles.map((article) => ({
+    const formattedNews: NewsArticle[] = response.data.articles.map((article) => ({
       id: article.url,
       title: article.title,
       source: article.source.name,
       published_at: formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true }),
-      snippet: article.description || "No description available.",
+      snippet: article.description,
       articleUrl: article.url,
     }));
+    
+    return { news: formattedNews };
+
   } catch (error) {
     console.error("Error fetching health news:", error);
-    return [];
+    return { news: [], error: "Failed to fetch health news" };
   }
 }

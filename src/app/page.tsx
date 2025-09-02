@@ -20,7 +20,7 @@ import { SiteHeader } from '@/components/layout/header';
 import { getNews } from './news/actions';
 
 export default async function Home() {
-  const articles = await getNews();
+  const { news: articles } = await getNews();
   const trendingArticles = articles.slice(0, 3);
 
   return (
@@ -59,10 +59,10 @@ export default async function Home() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form action="/medicines">
+                <form action="/medicines" method="GET">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input name="q" placeholder="Search for Paracetamol..." className="pl-10" />
+                    <Input name="medicineName" placeholder="Search for Paracetamol..." className="pl-10" />
                   </div>
                    <Button variant="outline" className="mt-4 w-full" type="submit">
                       Go to Medicine Database <ArrowRight className="ml-2" />
@@ -82,10 +82,10 @@ export default async function Home() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form action="/diseases">
+                <form action="/diseases" method="GET">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input name="q" placeholder="Search for Influenza..." className="pl-10" />
+                    <Input name="diseaseName" placeholder="Search for Influenza..." className="pl-10" />
                   </div>
                   <Button variant="outline" className="mt-4 w-full" type="submit">
                     Explore Disease Library <ArrowRight className="ml-2" />
