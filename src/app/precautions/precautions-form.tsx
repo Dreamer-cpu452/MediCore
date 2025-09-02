@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Bot, LoaderCircle, User } from "lucide-react";
 import { getPrecautions } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ function SubmitButton() {
 }
 
 export function PrecautionsForm() {
-  const [state, formAction] = useFormState(getPrecautions, initialState);
+  const [state, formAction] = useActionState(getPrecautions, initialState);
 
   return (
     <div className="space-y-8">
