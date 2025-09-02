@@ -123,8 +123,8 @@ export default function Home() {
               <h2 className="font-headline text-2xl">Latest Health News</h2>
             </div>
             <div className="border rounded-lg p-4">
-              <p className="text-muted-foreground">
-                Live trending news will be displayed here.
+              <p className="text-muted-foreground text-center">
+                Live trending news will be displayed here. Go to the news page to see it.
               </p>
             </div>
             <div className="text-center mt-4">
