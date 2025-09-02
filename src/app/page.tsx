@@ -125,14 +125,22 @@ export default function Home() {
               <h2 className="font-headline text-2xl">Latest Health News</h2>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {latestNews.slice(0, 3).map((article) => (
+              {latestNews.slice(0, 3).map((article) => {
+                 const imageUrl = article.imageUrl
+                 ? article.imageUrl
+                 : `https://www.google.com/s2/favicons?domain=${new URL(article.articleUrl).hostname}&sz=64`;
+               const imageIsFavicon = !article.imageUrl;
+
+                return (
                 <Card key={article.id} className="flex flex-col">
-                  <div className="relative w-full h-40">
+                   <div className="relative w-full h-40 bg-muted flex items-center justify-center rounded-t-lg">
                     <Image
-                      src={article.imageUrl}
+                      src={imageUrl}
                       alt={article.title}
-                      fill
-                      className="object-cover rounded-t-lg"
+                      fill={!imageIsFavicon}
+                      width={imageIsFavicon ? 48 : undefined}
+                      height={imageIsFavicon ? 48 : undefined}
+                      className={imageIsFavicon ? "object-contain" : "object-cover rounded-t-lg"}
                       data-ai-hint="health news"
                     />
                   </div>
@@ -148,7 +156,7 @@ export default function Home() {
                     </p>
                   </CardContent>
                 </Card>
-              ))}
+              )})}
             </div>
             <div className="text-center mt-4">
               <Link href="/news" passHref>

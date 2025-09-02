@@ -37,7 +37,7 @@ export default function DiseasesPage() {
                     src={disease.imageUrl}
                     alt={disease.name}
                     fill
-                    className="object-cover rounded-t-lg"
+                    className="object-contain rounded-t-lg p-2"
                     data-ai-hint="medical illustration"
                   />
                 </div>

@@ -37,7 +37,7 @@ export default function MedicinesPage() {
                     src={medicine.imageUrl}
                     alt={medicine.name}
                     fill
-                    className="object-cover rounded-t-lg"
+                    className="object-contain rounded-t-lg p-2"
                     data-ai-hint="medicine pill"
                   />
                 </div>
