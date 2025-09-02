@@ -21,12 +21,43 @@ const MedicineInfoOutputSchema = z.object({
   name: z.string().describe('The name of the medicine.'),
   synonym: z.string().describe('A synonym or generic name for the medicine.'),
   composition: z.string().describe('The chemical composition of the medicine.'),
-  brands: z.array(z.string()).describe('A list of popular brand names for the medicine in India.'),
-  warnings: z.string().describe('Important warnings and precautions related to the medicine.'),
+  popular_brands_india: z.array(z.object({
+    name: z.string(),
+    price_inr: z.string(),
+  })).describe('A list of popular brand names for the medicine in India with their approximate prices.'),
+  warnings: z.array(z.string()).describe('Important warnings and precautions related to the medicine.'),
   expiry: z.string().optional().describe('Typical expiry information for the medicine.'),
-  interactions: z.string().optional().describe('Known drug interactions.'),
+  interactions: z.array(z.string()).describe('Known drug interactions.'),
+  usage_timings: z.array(z.string()).describe('Recommended usage timings and dosage.'),
+  additional_info: z.array(z.string()).describe('Additional information like storage, overdose, and pregnancy safety.')
 });
 export type MedicineInfoOutput = z.infer<typeof MedicineInfoOutputSchema>;
+
+// Mock Firestore data for medicine_guidelines
+const medicineGuidelines: Record<string, any> = {
+    paracetamol: {
+        usage_timings: [
+            "Take 1 tablet (500–650mg) every 6 hours",
+            "Do not take more than 4 tablets in 24 hours"
+        ],
+        expiry: "Typically 2 years from date of manufacture",
+        additional_info: [
+            "Safe in pregnancy if prescribed",
+            "Store below 25°C, away from moisture",
+            "Overdose can cause liver failure"
+        ],
+    }
+};
+
+// Mock brand data, simulating scraping
+const brandData: Record<string, any> = {
+    paracetamol: [
+        { name: "Dolo-650", price_inr: "₹30 (15 tablets)" },
+        { name: "Crocin Advance", price_inr: "₹28 (15 tablets)" },
+        { name: "Calpol", price_inr: "₹25 (15 tablets)" }
+    ]
+}
+
 
 async function getRxcui(name: string): Promise<string | null> {
   try {
@@ -53,30 +84,30 @@ async function getProperties(rxcui: string) {
     }
 }
 
-async function getBrands(rxcui: string): Promise<string[]> {
+async function getInteractions(rxcui: string): Promise<string[]> {
     try {
-        const response = await axios.get(`https://rxnav.nlm.nih.gov/REST/rxcui/${rxcui}/brands.json`);
-        return response.data.brandGroup?.brand?.map((b: any) => b.name) || [];
+        const response = await axios.get(`https://rxnav.nlm.nih.gov/REST/interaction/interaction.json?rxcui=${rxcui}`);
+        const interactionPairs = response.data.interactionTypeGroup?.[0]?.interactionType?.[0]?.interactionPair || [];
+        return interactionPairs.map((p: any) => p.description);
     } catch (error) {
-        console.error(`Error fetching brands for ${rxcui}:`, error);
-        return [];
+        console.error(`Error fetching interactions for ${rxcui}:`, error);
+        return ['Could not fetch interaction data.'];
     }
 }
+
 
 async function getFdaInfo(name: string) {
     try {
         const response = await axios.get(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:"${name}"&limit=1`);
         const result = response.data.results?.[0];
-        if (!result) return { warnings: 'Not available', interactions: 'Not available' };
+        if (!result) return { warnings: ['Not available']};
         
-        const openfda = result.openfda || {};
         return {
-            warnings: result.warnings?.[0] || 'No specific warnings found.',
-            interactions: result.drug_interactions?.[0] || openfda.drug_interactions?.[0] || 'No specific interactions found.',
+            warnings: result.warnings || ['No specific warnings found.'],
         };
     } catch (error) {
         console.error(`Error fetching FDA info for ${name}:`, error);
-        return { warnings: 'Could not fetch warnings.', interactions: 'Could not fetch interactions.' };
+        return { warnings: ['Could not fetch warnings.'] };
     }
 }
 
@@ -92,20 +123,25 @@ const getMedicineInfoFlow = ai.defineFlow(
       throw new Error(`Could not find information for medicine: ${name}`);
     }
 
-    const [properties, brands, fdaInfo] = await Promise.all([
+    const [properties, fdaInfo, interactions] = await Promise.all([
         getProperties(rxcui),
-        getBrands(rxcui),
-        getFdaInfo(name)
+        getFdaInfo(name),
+        getInteractions(rxcui),
     ]);
+
+    const guidelines = medicineGuidelines[name.toLowerCase()] || {};
+    const brands = brandData[name.toLowerCase()] || [];
 
     return {
         name: properties.name,
         synonym: properties.synonym,
         composition: properties.composition,
-        brands: brands.length > 0 ? brands : ['Brand information not available'],
+        popular_brands_india: brands,
         warnings: fdaInfo.warnings,
-        interactions: fdaInfo.interactions,
-        expiry: "Typically 2-3 years from manufacturing date. Check package for details.",
+        interactions: interactions.length > 0 ? interactions : ['No major interactions listed.'],
+        expiry: guidelines.expiry || "Check package for details.",
+        usage_timings: guidelines.usage_timings || ["As directed by your physician."],
+        additional_info: guidelines.additional_info || ["Consult a healthcare professional for more information."]
     };
   }
 );

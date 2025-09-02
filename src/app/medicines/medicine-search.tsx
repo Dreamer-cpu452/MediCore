@@ -72,20 +72,40 @@ export function MedicineSearch() {
               <p className="text-muted-foreground">{state.data.composition}</p>
             </div>
              <div>
-              <h3 className="font-semibold">Popular Brands</h3>
-              <p className="text-muted-foreground">{state.data.brands.join(', ')}</p>
+              <h3 className="font-semibold">Popular Indian Brands</h3>
+              <ul className="list-disc list-inside text-muted-foreground">
+                {state.data.popular_brands_india.map(brand => (
+                    <li key={brand.name}>{brand.name} - {brand.price_inr}</li>
+                ))}
+              </ul>
+            </div>
+             <div>
+              <h3 className="font-semibold">Usage Timings</h3>
+               <ul className="list-disc list-inside text-muted-foreground">
+                {state.data.usage_timings.map((timing, i) => <li key={i}>{timing}</li>)}
+              </ul>
             </div>
             <div>
               <h3 className="font-semibold">Warnings</h3>
-              <p className="text-muted-foreground">{state.data.warnings}</p>
+               <ul className="list-disc list-inside text-muted-foreground">
+                {state.data.warnings.map((warning, i) => <li key={i}>{warning}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-semibold">Interactions</h3>
+              <ul className="list-disc list-inside text-muted-foreground">
+                {state.data.interactions.map((interaction, i) => <li key={i}>{interaction}</li>)}
+              </ul>
             </div>
             <div>
               <h3 className="font-semibold">Expiry</h3>
                <p className="text-muted-foreground">{state.data.expiry || 'Not specified'}</p>
             </div>
-            <div>
-              <h3 className="font-semibold">Interactions</h3>
-              <p className="text-muted-foreground">{state.data.interactions || 'No major interactions listed.'}</p>
+             <div>
+              <h3 className="font-semibold">Additional Info</h3>
+               <ul className="list-disc list-inside text-muted-foreground">
+                {state.data.additional_info.map((info, i) => <li key={i}>{info}</li>)}
+              </ul>
             </div>
           </CardContent>
         </Card>
