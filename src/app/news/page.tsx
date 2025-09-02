@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SiteHeader } from "@/components/layout/header";
 import {
   Card,
   CardContent,
@@ -17,8 +16,10 @@ export default async function NewsPage() {
 
   return (
     <div className="flex flex-col w-full">
-      <SiteHeader title="Health News" />
       <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+         <h1 className="font-headline text-2xl font-semibold md:text-3xl mb-6">
+          Health News
+        </h1>
         {error && (
             <Alert variant="destructive">
                 <AlertTitle>Error</AlertTitle>

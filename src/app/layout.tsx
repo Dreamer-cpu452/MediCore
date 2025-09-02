@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
-import { SiteSidebar } from '@/components/layout/sidebar';
 import { Toaster } from "@/components/ui/toaster"
+import { SiteHeader } from '@/components/layout/header';
 
 export const metadata: Metadata = {
   title: 'MediCore Hub',
@@ -22,15 +21,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className={cn('font-body antialiased min-h-screen flex')}>
-        <SidebarProvider>
-          <Sidebar>
-            <SiteSidebar />
-          </Sidebar>
-          <SidebarInset>
+      <body className={cn('font-body antialiased min-h-screen flex flex-col')}>
+        <SiteHeader />
+        <div className="flex-1">
             {children}
-          </SidebarInset>
-        </SidebarProvider>
+        </div>
         <Toaster />
       </body>
     </html>

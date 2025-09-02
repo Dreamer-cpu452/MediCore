@@ -1,4 +1,3 @@
-import { SiteHeader } from "@/components/layout/header";
 import {
   getGeneralHealthTopics,
   getIndiaSpecificPrecautions,
@@ -11,17 +10,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Shield, Droplets, UtensilsCrossed } from "lucide-react";
+import { Shield, Droplets } from "lucide-react";
 
 export default async function PrecautionsPage() {
   const { topics, error: apiError } = await getGeneralHealthTopics();
-  const { precautions, error: staticError } = getIndiaSpecificPrecautions();
+  const { precautions, error: staticError } = await getIndiaSpecificPrecautions();
 
   return (
     <div className="flex flex-col w-full">
-      <SiteHeader title="Health Precautions" />
       <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
         <div className="max-w-4xl mx-auto space-y-8">
+          <h1 className="font-headline text-2xl font-semibold md:text-3xl">
+            Health Precautions
+          </h1>
           <Card>
             <CardHeader>
               <CardTitle>General Health Advice</CardTitle>

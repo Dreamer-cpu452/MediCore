@@ -4,7 +4,6 @@ import {
   Newspaper,
   Pill,
   Search,
-  ShieldCheck,
   Biohazard,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +15,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { SiteHeader } from '@/components/layout/header';
 import { getNews } from './news/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -26,7 +24,6 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col w-full">
-      <SiteHeader />
       <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
         <div className="grid gap-6">
           <Card>
