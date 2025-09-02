@@ -96,28 +96,6 @@ export default async function Home() {
             </Card>
           </div>
 
-          <Card className="bg-gradient-to-r from-primary/80 to-primary">
-            <CardHeader>
-              <div className="flex items-center gap-2 text-primary-foreground">
-                <ShieldCheck />
-                <CardTitle className="text-primary-foreground">
-                  Personalized Precautions
-                </CardTitle>
-              </div>
-              <CardDescription className="text-primary-foreground/80">
-                Use our AI-powered tool to get health advice tailored just for
-                you.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link href="/precautions" passHref>
-                <Button variant="secondary">
-                  Get Your Precautions <ArrowRight className="ml-2" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
