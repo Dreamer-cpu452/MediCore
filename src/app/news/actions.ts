@@ -4,11 +4,11 @@ import { NewsArticle } from "@/types";
 import axios from "axios";
 import { formatDistanceToNow } from 'date-fns';
 
-type GNewsArticle = {
+type NewsApiArticle = {
   title: string;
   description: string;
   url: string;
-  image: string | null;
+  urlToImage: string | null;
   publishedAt: string;
   source: {
     name: string;
@@ -16,19 +16,20 @@ type GNewsArticle = {
   };
 };
 
-type GNewsApiResponse = {
-  totalArticles: number;
-  articles: GNewsArticle[];
+type NewsApiResponse = {
+  status: string;
+  totalResults: number;
+  articles: NewsApiArticle[];
 };
 
 export async function getNews(): Promise<{ news: NewsArticle[], warning?: string, error?: string }> {
   try {
-    const apiKey = "49e897ec08420c6859c3f378417caadd";
-    const url = `https://gnews.io/api/v4/top-headlines?country=in&category=health&max=10&apikey=${apiKey}`;
+    const apiKey = "7dbc899c87d646efbefa39f59c12e369";
+    const url = `https://newsapi.org/v2/top-headlines?country=in&category=health&pageSize=10&apiKey=${apiKey}`;
     
-    const response = await axios.get<GNewsApiResponse>(url);
+    const response = await axios.get<NewsApiResponse>(url);
 
-    if (!response.data.articles || response.data.articles.length === 0) {
+    if (response.data.status !== 'ok' || !response.data.articles || response.data.articles.length === 0) {
       return { news: [], warning: "No health news found for India." };
     }
     
@@ -45,6 +46,10 @@ export async function getNews(): Promise<{ news: NewsArticle[], warning?: string
 
   } catch (error) {
     console.error("Error fetching health news:", error);
-    return { news: [], error: "Failed to fetch health news" };
+    // Axios wraps the error, let's check if it's an API error with a message
+    if (axios.isAxiosError(error) && error.response?.data?.message) {
+       return { news: [], error: `Failed to fetch health news: ${error.response.data.message}` };
+    }
+    return { news: [], error: "Failed to fetch health news. Please check your network or API key." };
   }
 }
