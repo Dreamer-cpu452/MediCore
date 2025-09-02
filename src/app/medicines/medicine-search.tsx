@@ -6,7 +6,7 @@ import { LoaderCircle, Search, Pill } from "lucide-react";
 import { searchMedicine } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const initialState = {
@@ -62,9 +62,6 @@ export function MedicineSearch() {
         <Card>
           <CardHeader>
             <CardTitle className="text-2xl font-headline">{state.data.name}</CardTitle>
-            {state.data.synonym && (
-               <CardDescription>Also known as: {state.data.synonym}</CardDescription>
-            )}
           </CardHeader>
           <CardContent className="space-y-4">
             <div>

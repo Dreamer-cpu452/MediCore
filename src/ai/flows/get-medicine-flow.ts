@@ -19,7 +19,6 @@ export type MedicineInfoInput = z.infer<typeof MedicineInfoInputSchema>;
 
 const MedicineInfoOutputSchema = z.object({
   name: z.string().describe('The name of the medicine.'),
-  synonym: z.string().describe('A synonym or generic name for the medicine.'),
   composition: z.string().describe('The chemical composition of the medicine.'),
   popular_brands_india: z.array(z.object({
     name: z.string(),
@@ -75,12 +74,11 @@ async function getProperties(rxcui: string) {
         const props = response.data.properties;
         return {
             name: props.name,
-            synonym: props.synonym,
             composition: props.synonym, 
         };
     } catch (error) {
         console.error(`Error fetching properties for ${rxcui}:`, error);
-        return { name: '', synonym: '', composition: '' };
+        return { name: '', composition: '' };
     }
 }
 
@@ -134,7 +132,6 @@ const getMedicineInfoFlow = ai.defineFlow(
 
     return {
         name: properties.name,
-        synonym: properties.synonym,
         composition: properties.composition,
         popular_brands_india: brands,
         warnings: fdaInfo.warnings,
