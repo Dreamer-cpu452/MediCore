@@ -23,7 +23,7 @@ type NewsApiResponse = {
 
 export async function getNews(): Promise<{ news: NewsArticle[], warning?: string, error?: string }> {
   try {
-    const apiKey = process.env.NEWS_API_KEY;
+    const apiKey = "7dbc899c87d646efbefa39f59c12e369";
     if (!apiKey) {
       return { news: [], error: "News API key is not configured." };
     }
