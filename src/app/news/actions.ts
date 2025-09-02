@@ -4,34 +4,33 @@ import { NewsArticle } from "@/types";
 import axios from "axios";
 import { formatDistanceToNow } from 'date-fns';
 
-type NewsApiArticle = {
+type GNewsApiArticle = {
   title: string;
   description: string;
   url: string;
-  urlToImage: string | null;
+  image: string | null;
   publishedAt: string;
   source: {
     name: string;
   };
 };
 
-type NewsApiResponse = {
-  status: string;
-  totalResults: number;
-  articles: NewsApiArticle[];
+type GNewsApiResponse = {
+  totalArticles: number;
+  articles: GNewsApiArticle[];
 };
 
 export async function getNews(): Promise<{ news: NewsArticle[], warning?: string, error?: string }> {
   try {
-    const apiKey = "7dbc899c87d646efbefa39f59c12e369";
+    const apiKey = "49e897ec08420c6859c3f378417caadd";
     if (!apiKey) {
-      return { news: [], error: "News API key is not configured." };
+      return { news: [], error: "GNews API key is not configured." };
     }
-    const url = `https://newsapi.org/v2/top-headlines?country=in&category=health&pageSize=10&apiKey=${apiKey}`;
+    const url = `https://gnews.io/api/v4/top-headlines?country=in&category=health&max=10&apikey=${apiKey}`;
     
-    const response = await axios.get<NewsApiResponse>(url);
+    const response = await axios.get<GNewsApiResponse>(url);
 
-    if (response.data.status !== 'ok' || !response.data.articles || response.data.articles.length === 0) {
+    if (!response.data.articles || response.data.articles.length === 0) {
       return { news: [], warning: "No health news found for India." };
     }
     
@@ -48,8 +47,8 @@ export async function getNews(): Promise<{ news: NewsArticle[], warning?: string
 
   } catch (error) {
     console.error("Error fetching health news:", error);
-    if (axios.isAxiosError(error) && error.response?.data?.message) {
-       return { news: [], error: `Failed to fetch health news: ${error.response.data.message}` };
+    if (axios.isAxiosError(error) && error.response?.data?.errors) {
+       return { news: [], error: `Failed to fetch health news: ${error.response.data.errors.join(', ')}` };
     }
     return { news: [], error: "Failed to fetch health news. Please check your network or API key." };
   }

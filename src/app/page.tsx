@@ -18,9 +18,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { SiteHeader } from '@/components/layout/header';
 import { getNews } from './news/actions';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default async function Home() {
-  const { news: articles } = await getNews();
+  const { news: articles, warning, error } = await getNews();
   const trendingArticles = articles.slice(0, 3);
 
   return (
@@ -127,7 +128,19 @@ export default async function Home() {
                   <Button variant="link" className="text-sm">View all</Button>
               </Link>
             </div>
-             {trendingArticles.length > 0 ? (
+             {error && (
+                <Alert variant="destructive">
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+             )}
+             {warning && (
+                <Alert>
+                    <AlertTitle>No News</AlertTitle>
+                    <AlertDescription>{warning}</AlertDescription>
+                </Alert>
+             )}
+             {!error && !warning && trendingArticles.length > 0 && (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {trendingArticles.map((article) => (
                     <Card key={article.id} className="flex flex-col">
@@ -145,7 +158,8 @@ export default async function Home() {
                     </Card>
                   ))}
                 </div>
-              ) : (
+              )}
+             {!error && !warning && trendingArticles.length === 0 && (
                  <div className="border rounded-lg p-4">
                   <p className="text-muted-foreground text-center">
                     Could not fetch news at this time. Please try again later.
