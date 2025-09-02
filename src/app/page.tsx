@@ -17,8 +17,12 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { SiteHeader } from '@/components/layout/header';
+import { getNews } from './news/actions';
 
-export default function Home() {
+export default async function Home() {
+  const articles = await getNews();
+  const trendingArticles = articles.slice(0, 3);
+
   return (
     <div className="flex flex-col w-full">
       <SiteHeader />
@@ -55,16 +59,14 @@ export default function Home() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form>
+                <form action="/medicines">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search for Paracetamol..." className="pl-10" />
+                    <Input name="q" placeholder="Search for Paracetamol..." className="pl-10" />
                   </div>
-                  <Link href="/medicines" passHref>
-                    <Button variant="outline" className="mt-4 w-full">
+                   <Button variant="outline" className="mt-4 w-full" type="submit">
                       Go to Medicine Database <ArrowRight className="ml-2" />
                     </Button>
-                  </Link>
                 </form>
               </CardContent>
             </Card>
@@ -80,16 +82,14 @@ export default function Home() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form>
+                <form action="/diseases">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search for Influenza..." className="pl-10" />
+                    <Input name="q" placeholder="Search for Influenza..." className="pl-10" />
                   </div>
-                  <Link href="/diseases" passHref>
-                    <Button variant="outline" className="mt-4 w-full">
-                      Explore Disease Library <ArrowRight className="ml-2" />
-                    </Button>
-                  </Link>
+                  <Button variant="outline" className="mt-4 w-full" type="submit">
+                    Explore Disease Library <ArrowRight className="ml-2" />
+                  </Button>
                 </form>
               </CardContent>
             </Card>
@@ -118,20 +118,40 @@ export default function Home() {
           </Card>
 
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <Newspaper className="text-primary" />
-              <h2 className="font-headline text-2xl">Latest Health News</h2>
-            </div>
-            <div className="border rounded-lg p-4">
-              <p className="text-muted-foreground text-center">
-                Live trending news will be displayed here. Go to the news page to see it.
-              </p>
-            </div>
-            <div className="text-center mt-4">
-              <Link href="/news" passHref>
-                <Button variant="link">View all news</Button>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Newspaper className="text-primary" />
+                <h2 className="font-headline text-2xl">Latest Health News</h2>
+              </div>
+               <Link href="/news" passHref>
+                  <Button variant="link" className="text-sm">View all</Button>
               </Link>
             </div>
+             {trendingArticles.length > 0 ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {trendingArticles.map((article) => (
+                    <Card key={article.id} className="flex flex-col">
+                      <CardHeader>
+                        <CardTitle className="text-base">{article.title}</CardTitle>
+                        <CardDescription>
+                          {article.source} &middot; {article.published_at}
+                        </CardDescription>
+                      </CardHeader>
+                       <CardContent className="flex-grow">
+                        <p className="text-sm text-muted-foreground line-clamp-3">
+                          {article.snippet}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                 <div className="border rounded-lg p-4">
+                  <p className="text-muted-foreground text-center">
+                    Could not fetch news at this time. Please try again later.
+                  </p>
+                </div>
+              )}
           </div>
         </div>
       </main>
