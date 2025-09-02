@@ -12,7 +12,6 @@ type NewsApiArticle = {
   publishedAt: string;
   source: {
     name: string;
-    url: string;
   };
 };
 
@@ -24,7 +23,10 @@ type NewsApiResponse = {
 
 export async function getNews(): Promise<{ news: NewsArticle[], warning?: string, error?: string }> {
   try {
-    const apiKey = "7dbc899c87d646efbefa39f59c12e369";
+    const apiKey = process.env.NEWS_API_KEY;
+    if (!apiKey) {
+      return { news: [], error: "News API key is not configured." };
+    }
     const url = `https://newsapi.org/v2/top-headlines?country=in&category=health&pageSize=10&apiKey=${apiKey}`;
     
     const response = await axios.get<NewsApiResponse>(url);
@@ -46,7 +48,6 @@ export async function getNews(): Promise<{ news: NewsArticle[], warning?: string
 
   } catch (error) {
     console.error("Error fetching health news:", error);
-    // Axios wraps the error, let's check if it's an API error with a message
     if (axios.isAxiosError(error) && error.response?.data?.message) {
        return { news: [], error: `Failed to fetch health news: ${error.response.data.message}` };
     }
